@@ -62,7 +62,7 @@ env:
   LIBPLOT_REF: 2a540c7774d43d8a97e887c00324ed85538c7fd7
   # AED+ private modules (need the AED_PRIVATE_PAT secret)
   LIBAED_RIPARIAN_REPO: AquaticEcoDynamics/libaed-riparian
-  LIBAED_RIPARIAN_REF: 0cc90d424ffaf752527af137024ec581375486fa
+  LIBAED_RIPARIAN_REF: 853d47c3f7b397095a74355b8b8e613e6373de57
   LIBAED_LIGHT_REPO: AquaticEcoDynamics/libaed-light
   LIBAED_LIGHT_REF: main
   LIBAED_DEV_REPO: AquaticEcoDynamics/libaed-dev
