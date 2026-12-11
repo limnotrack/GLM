@@ -62,14 +62,14 @@ env:
   LIBPLOT_REF: 2a540c7774d43d8a97e887c00324ed85538c7fd7
   # AED+ private modules (need the AED_PRIVATE_PAT secret)
   LIBAED_RIPARIAN_REPO: AquaticEcoDynamics/libaed-riparian
-  LIBAED_RIPARIAN_REF: 8d0e1a4f3ae6c618573991ff796e361cd27d2451
+  LIBAED_RIPARIAN_REF: 0cc90d424ffaf752527af137024ec581375486fa
   LIBAED_LIGHT_REPO: AquaticEcoDynamics/libaed-light
   LIBAED_LIGHT_REF: main
   LIBAED_DEV_REPO: AquaticEcoDynamics/libaed-dev
-  LIBAED_DEV_REF: 63103be69ad22e583b9437fd812336b259cf357d
+  LIBAED_DEV_REF: efcf1ff02c97de81b5a6a972d5f87c4008a714c3
   PHREEQCRM_REPO: usgs-coupled/phreeqcrm
   AED_TOOLS_REPO: AquaticEcoDynamics/AED_Tools
-  AED_TOOLS_REF: cf91a0c411d7299b48b85397445f25eda965308e
+  AED_TOOLS_REF: 230676818d2cc85b3d4a691212c2b35244fffbc3
 
 jobs:
   # -------------------------------------------------------------------------
