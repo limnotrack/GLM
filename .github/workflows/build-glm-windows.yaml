@@ -226,18 +226,7 @@ jobs:
           echo "libaed-water: $(git -C libaed-water rev-parse HEAD)"
 
 
-      env:
-        TOKEN: ${{ secrets.AED_PRIVATE_PAT }}
-        GIT_TERMINAL_PROMPT: "0"
-      run: |
-        [ -n "$TOKEN" ] || { echo "::error::AED_PRIVATE_PAT secret is not set"; exit 1; }
-        AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-        echo "::add-mask::$AUTH"
-        checkout_repo () {
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
-              clone "https://github.com/$1.git" "$3"
-          git -C "$3" checkout "$2"
-        }
+  
       # Directory names matter: libaed-dev references ../libaed-riparian and
       # ../libaed-light by path.
       - name: Checkout AED+ private modules
@@ -246,15 +235,29 @@ jobs:
           TOKEN: ${{ secrets.AED_PRIVATE_PAT }}
           DEV_REPO: ${{ inputs.dev_repo || env.LIBAED_DEV_REPO }}
           DEV_REF: ${{ inputs.dev_ref || env.LIBAED_DEV_REF }}
+          GIT_TERMINAL_PROMPT: "0"
         run: |
           [ -n "$TOKEN" ] || { echo "::error::AED_PRIVATE_PAT secret is not set"; exit 1; }
+
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH"
+
           checkout_repo () {
-            git clone "https://${TOKEN}@github.com/$1.git" "$3"
-            git -C "$3" checkout "$2"
+            repo="$1"; ref="$2"; dir="$3"
+            code=$(curl -s -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer $TOKEN" "https://api.github.com/repos/$repo")
+            if [ "$code" != "200" ]; then
+              echo "::error::PAT cannot access $repo (HTTP $code). Check expiry, repo access, Contents:Read, org approval."
+              exit 1
+            fi
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+                clone "https://github.com/$repo.git" "$dir"
+            git -C "$dir" checkout "$ref"
           }
+
           checkout_repo "$LIBAED_RIPARIAN_REPO" "$LIBAED_RIPARIAN_REF" libaed-riparian
           checkout_repo "$LIBAED_LIGHT_REPO"    "$LIBAED_LIGHT_REF"    libaed-light
-          checkout_repo "$DEV_REPO"               "$DEV_REF"               libaed-dev
+          checkout_repo "$DEV_REPO"             "$DEV_REF"             libaed-dev
           git clone --depth 1 "https://github.com/${PHREEQCRM_REPO}.git" phreeqcrm
 
       - name: Restore ancillary dependencies
