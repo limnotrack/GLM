@@ -225,6 +225,19 @@ jobs:
           echo "GLM:         $(git -C GLM rev-parse HEAD)"
           echo "libaed-water: $(git -C libaed-water rev-parse HEAD)"
 
+
+      env:
+        TOKEN: ${{ secrets.AED_PRIVATE_PAT }}
+        GIT_TERMINAL_PROMPT: "0"
+      run: |
+        [ -n "$TOKEN" ] || { echo "::error::AED_PRIVATE_PAT secret is not set"; exit 1; }
+        AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+        echo "::add-mask::$AUTH"
+        checkout_repo () {
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+              clone "https://github.com/$1.git" "$3"
+          git -C "$3" checkout "$2"
+        }
       # Directory names matter: libaed-dev references ../libaed-riparian and
       # ../libaed-light by path.
       - name: Checkout AED+ private modules
